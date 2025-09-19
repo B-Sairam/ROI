@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Finance Automation ROI Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+        .section-title {
+            color: #1a202c;
+            border-left: 4px solid #4f46e5;
+            padding-left: 1rem;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+        }
+        .input-group label {
+            font-weight: 600;
+        }
+        .slider-container {
+            position: relative;
+            height: 1.5rem;
+        }
+        .slider-input {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            outline: none;
+            opacity: 0.7;
+            transition: opacity .2s;
+        }
+        .slider-input:hover {
+            opacity: 1;
+        }
+        .slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4f46e5;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .slider-input::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #4f46e5;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .metric-card {
+            background-color: #f1f5f9;
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+        .metric-value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .metric-label {
+            color: #64748b;
+        }
+        .info-panel {
+            background-color: #e0f2fe;
+            color: #0c4a6e;
+            padding: 1rem;
+            border-left: 4px solid #0ea5e9;
+            border-radius: 0.5rem;
+        }
+        .results-table th, .results-table td {
+            padding: 0.75rem;
+            text-align: center;
+        }
+        .results-table th {
+            background-color: #e2e8f0;
+        }
+        .results-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="container bg-white p-6 sm:p-8 md:p-12 rounded-2xl shadow-xl">
+
+        <header class="text-center mb-8 sm:mb-10">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 mb-2">
+                AI Finance Automation ROI Calculator
+            </h1>
+            <p class="text-gray-500 max-w-2xl mx-auto text-sm sm:text-base">
+                Discover the potential cost savings, time recovery, and efficiency gains of automating your finance back office.
+            </p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Inputs Panel -->
+            <div class="lg:col-span-2">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold section-title">Your Current State</h2>
+                        <button id="currencyToggle" class="bg-indigo-500 text-white px-4 py-2 rounded-lg font-semibold text-sm">Switch to INR</button>
+                    </div>
+
+                    <div class="space-y-6">
+
+                        <!-- Employee Input -->
+                        <div class="input-group">
+                            <label for="employees" class="block mb-2">
+                                Number of Employees (FTEs)
+                            </label>
+                            <div class="flex items-center space-x-4">
+                                <input type="range" id="employees" min="1" max="50" value="3" class="slider-input">
+                                <span id="employeesValue" class="text-xl font-bold text-indigo-600 w-12 text-right">3</span>
+                            </div>
+                        </div>
+
+                        <!-- Annual Cost per FTE Input -->
+                        <div class="input-group">
+                            <label for="costPerFTE" class="block mb-2">
+                                Average Annual Cost per FTE (<span id="currencySymbol1">$</span>)
+                            </label>
+                            <div class="flex items-center space-x-4">
+                                <input type="range" id="costPerFTE" min="38000" max="150000" step="1000" value="75000" class="slider-input">
+                                <span id="costPerFTEValue" class="text-xl font-bold text-indigo-600 w-24 text-right">$75,000</span>
+                            </div>
+                        </div>
+
+                        <!-- Documents per Year Input -->
+                        <div class="input-group">
+                            <label for="docsPerYear" class="block mb-2">
+                                Documents Processed Annually
+                            </label>
+                            <div class="flex items-center space-x-4">
+                                <input type="range" id="docsPerYear" min="5000" max="500000" step="5000" value="50000" class="slider-input">
+                                <span id="docsPerYearValue" class="text-xl font-bold text-indigo-600 w-24 text-right">50,000</span>
+                            </div>
+                        </div>
+                        
+                         <!-- Time per Document Input -->
+                         <div class="input-group">
+                            <label for="timePerDoc" class="block mb-2">
+                                Avg. Time per Document (min)
+                            </label>
+                            <div class="flex items-center space-x-4">
+                                <input type="range" id="timePerDoc" min="5" max="30" value="15" class="slider-input">
+                                <span id="timePerDocValue" class="text-xl font-bold text-indigo-600 w-12 text-right">15</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Owner's Calculation Panel (Hidden by default) -->
+                <div id="ownerPanel" class="card mt-8 hidden">
+                    <h2 class="text-2xl font-bold mb-6 section-title">Behind the Scenes: My Calculation</h2>
+                    <div class="info-panel mb-6">
+                        <p class="font-bold mb-2">How AI Cost is Determined:</p>
+                        <p>The AI cost is calculated based on a fixed cost per document. This value is editable by the owner of this tool.</p>
+                        <p class="mt-2">The current values are:</p>
+                        <ul class="list-disc list-inside mt-1">
+                            <li><span id="owner-ai-cost-usd"></span></li>
+                            <li><span id="owner-ai-cost-inr"></span></li>
+                        </ul>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="aiCostInput" class="block font-semibold mb-2">Edit AI Cost per Document (<span id="currencySymbol2">$</span>)</label>
+                            <input type="number" id="aiCostInput" class="w-full p-2 border rounded-md" step="0.01">
+                        </div>
+                        <div>
+                            <label for="implementationCostInput" class="block font-semibold mb-2">Edit One-Time Implementation Cost (<span id="currencySymbol3">$</span>)</label>
+                            <input type="number" id="implementationCostInput" class="w-full p-2 border rounded-md">
+                        </div>
+                    </div>
+                    <div class="info-panel mt-6">
+                        <p class="font-bold mb-2">Formula Logic:</p>
+                        <p><strong>Total Time for Docs (min):</strong> `Docs per Year * Avg. Time per Doc`</p>
+                        <p><strong>Manual Cost of Docs:</strong> `Total Time for Docs / (FTEs * FTE Hours per Year * 60) * Annual Cost per FTE * FTEs`</p>
+                        <p><strong>Annual AI Cost:</strong> `(AI Cost per Doc * Docs per Year) + One-time Implementation Cost`</p>
+                        <p><strong>Annual Savings:</strong> `Manual Cost of Docs - AI Annual Cost`</p>
+                        <p><strong>Annual ROI %:</strong> `(Annual Savings / Annual AI Cost) * 100`</p>
+                        <p><strong>Payback Period (months):</strong> `(Annual AI Cost / Annual Savings) * 12`</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROI Results Panel -->
+            <div class="lg:col-span-1">
+                <div class="card bg-indigo-50">
+                    <h2 class="text-2xl font-bold text-indigo-800 mb-6 section-title border-indigo-600">Your ROI in Year 1</h2>
+
+                    <div class="space-y-6">
+                        <!-- Annual Manual Cost Metric -->
+                        <div class="metric-card">
+                            <div id="manualCost" class="metric-value text-indigo-600"></div>
+                            <div class="metric-label">Annual Manual Cost (<span id="currencySymbol4">$</span>)</div>
+                        </div>
+                        
+                        <!-- Annual AI Cost Metric -->
+                        <div class="metric-card">
+                            <div id="aiCost" class="metric-value"></div>
+                            <div class="metric-label">Estimated Annual AI Cost (<span id="currencySymbol5">$</span>)</div>
+                        </div>
+
+                        <!-- Annual Savings Metric -->
+                        <div class="metric-card">
+                            <div id="annualSavings" class="metric-value text-green-600"></div>
+                            <div class="metric-label">Estimated Annual Savings (<span id="currencySymbol6">$</span>)</div>
+                        </div>
+
+                        <!-- ROI Metric -->
+                        <div class="metric-card">
+                            <div id="roi" class="metric-value"></div>
+                            <div class="metric-label">Annual ROI %</div>
+                        </div>
+
+                        <!-- Payback Period Metric -->
+                        <div class="metric-card">
+                            <div id="paybackPeriod" class="metric-value text-blue-600"></div>
+                            <div class="metric-label">Payback Period (Months)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+        
+        <!-- Scenarios Table -->
+        <section class="mt-12">
+            <h2 class="text-2xl font-bold mb-6 section-title">What If You Automate?</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full results-table border-collapse">
+                    <thead>
+                        <tr>
+                            <th class="border p-4">Automation %</th>
+                            <th class="border p-4">Time Saved (hrs/yr)</th>
+                            <th class="border p-4">Money Saved (<span id="currencySymbol7">$</span>)</th>
+                            <th class="border p-4">ROI %</th>
+                            <th class="border p-4">Payback Period (months)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scenariosTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- Owner's Editable Variables ---
+        let AI_COST_PER_DOC_USD = 1.25;
+        let AI_COST_PER_DOC_INR = 100;
+        let ONETIME_IMPLEMENTATION_COST_USD = 20000;
+        let ONETIME_IMPLEMENTATION_COST_INR = 1600000;
+        const EXCHANGE_RATE = 80;
+
+        // Get references to all input elements
+        const employeesSlider = document.getElementById('employees');
+        const costPerFTESlider = document.getElementById('costPerFTE');
+        const docsPerYearSlider = document.getElementById('docsPerYear');
+        const timePerDocSlider = document.getElementById('timePerDoc');
+        const currencyToggle = document.getElementById('currencyToggle');
+        
+        // Get references to all display elements
+        const employeesValue = document.getElementById('employeesValue');
+        const costPerFTEValue = document.getElementById('costPerFTEValue');
+        const docsPerYearValue = document.getElementById('docsPerYearValue');
+        const timePerDocValue = document.getElementById('timePerDocValue');
+        const manualCostDisplay = document.getElementById('manualCost');
+        const aiCostDisplay = document.getElementById('aiCost');
+        const annualSavingsDisplay = document.getElementById('annualSavings');
+        const roiDisplay = document.getElementById('roi');
+        const paybackPeriodDisplay = document.getElementById('paybackPeriod');
+        const scenariosTableBody = document.getElementById('scenariosTableBody');
+        const aiCostInput = document.getElementById('aiCostInput');
+        const implementationCostInput = document.getElementById('implementationCostInput');
+
+        // Initial constants for the calculator
+        const FTE_HOURS_PER_YEAR = 2080;
+        let currentCurrency = 'USD';
+
+        // Function to update currency symbols and input values
+        function updateCurrencyUI() {
+            const symbol = currentCurrency === 'USD' ? '$' : '₹';
+            document.querySelectorAll('[id^="currencySymbol"]').forEach(el => el.textContent = symbol);
+            
+            if (currentCurrency === 'INR') {
+                costPerFTESlider.min = 500000;
+                costPerFTESlider.max = 12000000;
+                costPerFTESlider.step = 10000;
+                costPerFTESlider.value = 500000;
+                aiCostInput.value = AI_COST_PER_DOC_INR;
+                implementationCostInput.value = ONETIME_IMPLEMENTATION_COST_INR;
+                currencyToggle.textContent = 'Switch to USD';
+            } else {
+                costPerFTESlider.min = 38000;
+                costPerFTESlider.max = 150000;
+                costPerFTESlider.step = 1000;
+                costPerFTESlider.value = 75000;
+                aiCostInput.value = AI_COST_PER_DOC_USD;
+                implementationCostInput.value = ONETIME_IMPLEMENTATION_COST_USD;
+                currencyToggle.textContent = 'Switch to INR';
+            }
+            // Update the display for the owner's panel
+            document.getElementById('owner-ai-cost-usd').textContent = `AI Cost per Document: $${AI_COST_PER_DOC_USD}`;
+            document.getElementById('owner-ai-cost-inr').textContent = `AI Cost per Document: ₹${AI_COST_PER_DOC_INR}`;
+            calculateROI();
+        }
+
+        // Main calculation function
+        function calculateROI() {
+            // Get current values from sliders
+            const employees = parseFloat(employeesSlider.value);
+            const costPerFTE = parseFloat(costPerFTESlider.value);
+            const docsPerYear = parseFloat(docsPerYearSlider.value);
+            const timePerDoc = parseFloat(timePerDocSlider.value);
+
+            // Get owner's editable AI costs
+            let aiCostPerDoc = parseFloat(aiCostInput.value);
+            let implementationCost = parseFloat(implementationCostInput.value);
+            
+            // --- Calculation Logic ---
+
+            // 1. Annual Manual Processing Cost
+            const manualProcessingCost = employees * costPerFTE;
+
+            // 2. Manual Cost per Document
+            const totalManualDocTimeMinutes = docsPerYear * timePerDoc;
+            const manualDocProcessingCost = (manualProcessingCost / (employees * FTE_HOURS_PER_YEAR * 60)) * totalManualDocTimeMinutes;
+            
+            // 3. Ensure AI cost is not more than the total savings
+            const maxViableAICost = (manualDocProcessingCost * 0.99) - implementationCost;
+            if ((aiCostPerDoc * docsPerYear) > maxViableAICost) {
+                aiCostPerDoc = maxViableAICost / docsPerYear;
+                if (aiCostPerDoc < 0) aiCostPerDoc = 0;
+            }
+            
+            // 4. Estimated Annual AI Cost
+            const aiAnnualCost = (aiCostPerDoc * docsPerYear) + implementationCost;
+            
+            // 5. Annual Savings, ROI, and Payback
+            const annualSavings = manualDocProcessingCost - aiAnnualCost;
+            let roi = 0;
+            let paybackPeriod = "No Payback";
+
+            if (annualSavings > 0) {
+                // Calculate ROI
+                if (aiAnnualCost > 0) {
+                    roi = (annualSavings / aiAnnualCost) * 100;
+                }
+                
+                // Calculate Payback Period
+                paybackPeriod = (aiAnnualCost / annualSavings) * 12;
+            }
+
+            // --- Update UI ---
+
+            // Update slider values
+            employeesValue.textContent = employees;
+            costPerFTEValue.textContent = `${currentCurrency === 'USD' ? '$' : '₹'}${costPerFTE.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+            docsPerYearValue.textContent = `${docsPerYear.toLocaleString()}`;
+            timePerDocValue.textContent = `${timePerDoc.toLocaleString()}`;
+            
+            // Update results
+            manualCostDisplay.textContent = `${currentCurrency === 'USD' ? '$' : '₹'}${manualProcessingCost.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+            aiCostDisplay.textContent = `${currentCurrency === 'USD' ? '$' : '₹'}${aiAnnualCost.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+            annualSavingsDisplay.textContent = `${currentCurrency === 'USD' ? '$' : '₹'}${annualSavings.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+            roiDisplay.textContent = `${roi.toFixed(1)}%`;
+            paybackPeriodDisplay.textContent = annualSavings > 0 ? `${paybackPeriod.toFixed(1)}` : "No Payback";
+
+            // Update scenarios table
+            updateScenariosTable(manualDocProcessingCost, aiCostPerDoc, implementationCost);
+        }
+
+        // Function to update the scenarios table for different automation percentages
+        function updateScenariosTable(manualDocProcessingCost, aiCostPerDoc, implementationCost) {
+            scenariosTableBody.innerHTML = '';
+            const automationPercentages = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+            
+            const docsPerYear = parseFloat(docsPerYearSlider.value);
+            const totalManualDocTimeMinutes = docsPerYear * parseFloat(timePerDocSlider.value);
+
+            automationPercentages.forEach(percentage => {
+                // Calculation for this scenario
+                const timeSavedMinutes = totalManualDocTimeMinutes * percentage;
+                const timeSavedHours = timeSavedMinutes / 60;
+                
+                const aiCostForThisScenario = (aiCostPerDoc * docsPerYear) * percentage;
+                const annualSavingsForScenario = manualDocProcessingCost * percentage - aiCostForThisScenario;
+
+                let roiForScenario = 0;
+                if (aiCostForThisScenario > 0) {
+                    roiForScenario = (annualSavingsForScenario / aiCostForThisScenario) * 100;
+                }
+                
+                let paybackForScenario = "No Payback";
+                if (annualSavingsForScenario > 0) {
+                    paybackForScenario = (aiCostForThisScenario / annualSavingsForScenario) * 12;
+                }
+
+                // Create table row
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="border">${percentage * 100}%</td>
+                    <td class="border">${timeSavedHours.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
+                    <td class="border">${currentCurrency === 'USD' ? '$' : '₹'}${annualSavingsForScenario.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
+                    <td class="border">${roiForScenario.toFixed(1)}%</td>
+                    <td class="border">${paybackForScenario === "No Payback" ? paybackForScenario : paybackForScenario.toFixed(1)}</td>
+                `;
+                scenariosTableBody.appendChild(row);
+            });
+        }
+        
+        // Event Listeners
+        employeesSlider.addEventListener('input', calculateROI);
+        costPerFTESlider.addEventListener('input', calculateROI);
+        docsPerYearSlider.addEventListener('input', calculateROI);
+        timePerDocSlider.addEventListener('input', calculateROI);
+        aiCostInput.addEventListener('input', calculateROI);
+        implementationCostInput.addEventListener('input', calculateROI);
+
+        currencyToggle.addEventListener('click', () => {
+            currentCurrency = currentCurrency === 'USD' ? 'INR' : 'USD';
+            updateCurrencyUI();
+        });
+
+        // Initial setup
+        window.onload = () => {
+            // Set initial values for the owner's editable inputs
+            aiCostInput.value = AI_COST_PER_DOC_USD;
+            implementationCostInput.value = ONETIME_IMPLEMENTATION_COST_USD;
+            updateCurrencyUI();
+        };
+
+        // Event listener to show owner panel when an element is clicked
+        document.body.addEventListener('click', (e) => {
+            if (e.target.id === 'currencyToggle' || e.target.closest('.card')) {
+                document.getElementById('ownerPanel').classList.remove('hidden');
+            }
+        });
+    </script>
+
+</body>
+</html>
